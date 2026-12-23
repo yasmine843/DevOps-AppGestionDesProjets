@@ -4,7 +4,7 @@ pipeline {
 
     tools {
         maven 'Maven'
-        jdk 'Java21'
+jdk 'JDK-21'
     }
 
     environment {
