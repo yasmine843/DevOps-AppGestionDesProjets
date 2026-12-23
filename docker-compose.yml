@@ -1,0 +1,53 @@
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: gestionpro-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: test_db
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - gestionpro-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    image: gestionpro-backend:1.0
+    container_name: gestionpro-backend
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/test_db?createDatabaseIfNotExist=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+    ports:
+      - "8082:8080"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - gestionpro-network
+
+  frontend:
+    build: ./frontend
+    image: gestionpro-frontend:1.0
+    container_name: gestionpro-frontend
+    ports:
+      - "8081:80"
+    depends_on:
+      - backend
+    networks:
+      - gestionpro-network
+
+volumes:
+  mysql_data:
+
+networks:
+  gestionpro-network:
+    driver: bridge
